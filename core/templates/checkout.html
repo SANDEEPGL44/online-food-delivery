@@ -7,11 +7,15 @@
 {% if items %}
 <div class="row justify-content-center">
     <div class="col-md-8">
+
+        <!-- Cart Items -->
         {% for item in items %}
-        <div class="card mb-3 p-3 d-flex flex-row justify-content-between align-items-center">
+        <div class="card mb-3 p-3 d-flex flex-row justify-content-between align-items-center shadow-sm">
             <div>
-                <h5>{{ item.menu_item.name }}</h5>
-                <p>Quantity: {{ item.quantity }} | Price: ₹ {{ item.total_price }}</p>
+                <h5 class="mb-1">{{ item.menu_item.name }}</h5>
+                <p class="mb-0 text-muted">
+                    Quantity: {{ item.quantity }} | Price: ₹ {{ item.total_price }}
+                </p>
             </div>
             <div>
                 <a href="{% url 'increase_quantity' item.id %}" class="btn btn-success btn-sm">+</a>
@@ -21,13 +25,76 @@
         </div>
         {% endfor %}
 
-        <h4 class="text-end">Grand Total: ₹ {{ total }}</h4>
+        <!-- Total -->
+        <h4 class="text-end mt-3">Grand Total: ₹ {{ total }}</h4>
 
-        <!-- Animated Place Order Button -->
-        <form action="{% url 'place_order' %}" method="post" class="text-center mt-3">
-            {% csrf_token %}
-            <button type="submit" class="btn btn-primary btn-lg px-5 py-2" style="animation: pulse 1.5s infinite;">Place Order</button>
-        </form>
+        <!-- Customer Details Form -->
+        <div class="card mt-4 p-4 shadow">
+            <h4 class="mb-3 text-center">Delivery Details 🚚</h4>
+
+            <form action="{% url 'place_order' %}" method="post">
+                {% csrf_token %}
+
+                <div class="mb-3">
+                    <label class="form-label">Full Name</label>
+                    <input type="text" name="name" class="form-control" placeholder="Enter your name" required>
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label">Phone Number</label>
+                    <input type="text" name="phone" class="form-control" placeholder="Enter phone number" required>
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label">Delivery Address</label>
+                    <textarea name="address" class="form-control" rows="3" placeholder="Enter full address" required></textarea>
+                </div>
+
+                <!-- Payment Options -->
+                <div class="mb-4">
+                    <h5 class="mb-3 text-center">Select Payment Method 💳</h5>
+                    <div class="row g-3 justify-content-center">
+
+                        <!-- COD -->
+                        <div class="col-md-4">
+                            <label class="payment-option w-100" id="codOption">
+                                <input type="radio" name="payment" value="COD" required>
+                                <img src="https://cdn-icons-png.flaticon.com/512/3081/3081702.png" alt="COD">
+                                <h6>Cash on Delivery</h6>
+                            </label>
+                        </div>
+
+                        <!-- UPI -->
+                        <div class="col-md-4">
+                            <label class="payment-option w-100" id="upiOption">
+                                <input type="radio" name="payment" value="UPI">
+                                <img src="https://cdn-icons-png.flaticon.com/512/888/888879.png" alt="UPI">
+                                <h6>UPI Payment</h6>
+                            </label>
+                        </div>
+
+                        <!-- Card -->
+                        <div class="col-md-4">
+                            <label class="payment-option w-100" id="cardOption">
+                                <input type="radio" name="payment" value="Card">
+                                <img src="https://cdn-icons-png.flaticon.com/512/196/196578.png" alt="Card">
+                                <h6>Credit / Debit Card</h6>
+                            </label>
+                        </div>
+
+                    </div>
+                </div>
+
+                <!-- Animated Place Order Button -->
+                <div class="text-center">
+                    <button type="submit"
+                            class="btn btn-primary btn-lg px-5 py-2 animate-pulse">
+                        Place Order ✅
+                    </button>
+                </div>
+            </form>
+        </div>
+
     </div>
 </div>
 {% else %}
@@ -36,10 +103,62 @@
 {% endif %}
 
 <style>
+/* Pulse Animation for Button */
 @keyframes pulse {
-    0% { transform: scale(1); box-shadow: 0 0 5px #ff512f; }
-    50% { transform: scale(1.05); box-shadow: 0 0 20px #dd2476; }
-    100% { transform: scale(1); box-shadow: 0 0 5px #ff512f; }
+    0% { transform: scale(1); box-shadow: 0 0 5px rgba(0,0,0,0.2); }
+    50% { transform: scale(1.05); box-shadow: 0 0 20px rgba(0,123,255,0.5); }
+    100% { transform: scale(1); box-shadow: 0 0 5px rgba(0,0,0,0.2); }
+}
+.animate-pulse {
+    animation: pulse 1.5s infinite;
+}
+
+/* Payment Option Cards */
+.payment-option {
+    border: 2px solid #ddd;
+    border-radius: 10px;
+    padding: 20px;
+    cursor: pointer;
+    transition: 0.3s;
+    text-align: center;
+    background-color: #fff;
+}
+.payment-option img {
+    max-width: 50px;
+    margin-bottom: 10px;
+    transition: transform 0.3s;
+}
+.payment-option h6 {
+    margin: 0;
+    font-weight: 600;
+    transition: color 0.3s;
+}
+.payment-option:hover {
+    border-color: #007bff;
+    box-shadow: 0 8px 15px rgba(0,123,255,0.3);
+}
+.payment-option:hover img {
+    transform: scale(1.2) rotate(5deg);
+}
+.payment-option.selected {
+    border-color: #007bff;
+    background-color: #e6f0ff;
+}
+.payment-option input {
+    display: none;
 }
 </style>
+
+<script>
+// Payment Option Selection Logic
+const options = document.querySelectorAll('.payment-option');
+options.forEach(option => {
+    option.addEventListener('click', () => {
+        options.forEach(o => o.classList.remove('selected'));
+        option.classList.add('selected');
+        option.querySelector('input').checked = true;
+    });
+});
+</script>
+
 {% endblock %}

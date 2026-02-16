@@ -1,6 +1,7 @@
 from django.db import models
 from django.contrib.auth.models import User
 
+
 # ================================
 # RESTAURANT MODEL
 # ================================
@@ -10,6 +11,11 @@ class Restaurant(models.Model):
     phone = models.CharField(max_length=20)
     address = models.TextField()
     is_approved = models.BooleanField(default=False)
+
+    image = models.ImageField(upload_to='restaurants/', null=True, blank=True)
+
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
 
     def __str__(self):
         return self.name
@@ -38,7 +44,7 @@ class MenuItem(models.Model):
 # CART MODEL
 # ================================
 class Cart(models.Model):
-    user = models.OneToOneField(User, on_delete=models.CASCADE, related_name="cart")
+    user = models.ForeignKey(User, on_delete=models.CASCADE)
     created_at = models.DateTimeField(auto_now_add=True)
 
     def total_price(self):
@@ -53,14 +59,17 @@ class Cart(models.Model):
 
 class CartItem(models.Model):
     cart = models.ForeignKey(Cart, on_delete=models.CASCADE, related_name="items")
+
+    # ✅ FIXED — USE MenuItem INSTEAD OF Food
     menu_item = models.ForeignKey(MenuItem, on_delete=models.CASCADE)
+
     quantity = models.PositiveIntegerField(default=1)
 
     def total_price(self):
         return self.menu_item.price * self.quantity
 
     def __str__(self):
-        return f"{self.menu_item.name} x {self.quantity}"
+        return f"{self.menu_item.name}*{self.quantity}"
 
 
 # ================================
@@ -80,27 +89,62 @@ class DeliveryPartner(models.Model):
 # ORDER MODEL
 # ================================
 class Order(models.Model):
+
     STATUS_CHOICES = [
         ('Placed', 'Placed'),
         ('Preparing', 'Preparing'),
+        ('Assigned', 'Assigned'),
         ('Out for Delivery', 'Out for Delivery'),
         ('Delivered', 'Delivered'),
         ('Cancelled', 'Cancelled'),
     ]
 
+    PAYMENT_CHOICES = [
+        ('Pending', 'Pending'),
+        ('Paid', 'Paid'),
+        ('Failed', 'Failed'),
+    ]
+
     user = models.ForeignKey(User, on_delete=models.CASCADE, related_name='orders')
+
     customer_name = models.CharField(max_length=255)
     customer_phone = models.CharField(max_length=20)
     delivery_address = models.TextField()
-    restaurant = models.ForeignKey(Restaurant, null=True, blank=True, on_delete=models.SET_NULL)
-    delivery_partner = models.ForeignKey(DeliveryPartner, null=True, blank=True, on_delete=models.SET_NULL)
+
+    restaurant = models.ForeignKey(
+        Restaurant,
+        on_delete=models.CASCADE,
+        related_name='orders'
+    )
+
+    delivery_partner = models.ForeignKey(
+        DeliveryPartner,
+        null=True,
+        blank=True,
+        on_delete=models.SET_NULL,
+        related_name='assigned_orders'
+    )
+
     total_price = models.DecimalField(max_digits=10, decimal_places=2, default=0)
+
     status = models.CharField(max_length=50, choices=STATUS_CHOICES, default='Placed')
+
+    payment_status = models.CharField(max_length=20, choices=PAYMENT_CHOICES, default='Pending')
+
     is_delivered = models.BooleanField(default=False)
+
     created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    def save(self, *args, **kwargs):
+        self.is_delivered = (self.status == 'Delivered')
+        super().save(*args, **kwargs)
+
+    class Meta:
+        ordering = ['-created_at']
 
     def __str__(self):
-        return f"Order #{self.id} - {self.customer_name}"
+        return f"Order #{self.id} - {self.customer_name} - {self.status}"
 
 
 class OrderItem(models.Model):
@@ -114,3 +158,53 @@ class OrderItem(models.Model):
 
     def __str__(self):
         return f"{self.menu_item.name} x {self.quantity}"
+
+
+# ================================
+# PAYMENT MODEL
+# ================================
+class Payment(models.Model):
+    PAYMENT_METHODS = [
+        ('COD', 'Cash on Delivery'),
+        ('ONLINE', 'Online Payment'),
+    ]
+
+    STATUS_CHOICES = [
+        ('Pending', 'Pending'),
+        ('Success', 'Success'),
+        ('Failed', 'Failed'),
+    ]
+
+    order = models.OneToOneField(Order, on_delete=models.CASCADE, related_name="payment")
+    payment_method = models.CharField(max_length=20, choices=PAYMENT_METHODS)
+    status = models.CharField(max_length=20, choices=STATUS_CHOICES, default='Pending')
+    transaction_id = models.CharField(max_length=200, blank=True, null=True)
+    paid_at = models.DateTimeField(auto_now_add=True)
+
+    def __str__(self):
+        return f"Payment for Order #{self.order.id}"
+
+
+# ================================
+# ADDRESS MODEL
+# ================================
+class Address(models.Model):
+    user = models.ForeignKey(User, on_delete=models.CASCADE, related_name="addresses")
+    street = models.CharField(max_length=200)
+    city = models.CharField(max_length=100)
+    state = models.CharField(max_length=100)
+    pincode = models.CharField(max_length=10)
+
+    def __str__(self):
+        return f"{self.street}, {self.city}"
+
+
+# ================================
+# CATEGORY MODEL
+# ================================
+class Category(models.Model):
+    restaurant = models.ForeignKey(Restaurant, on_delete=models.CASCADE, related_name="categories")
+    name = models.CharField(max_length=100)
+
+    def __str__(self):
+        return self.name

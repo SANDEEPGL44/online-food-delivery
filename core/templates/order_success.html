@@ -4,19 +4,22 @@
 {% block content %}
 
 <style>
-/* ================= BODY & BACKGROUND ================= */
-body {
+/* ================= SUCCESS CONTAINER ================= */
+.success-wrapper {
     background: linear-gradient(135deg, #ff512f, #dd2476);
     color: white;
     font-family: 'Segoe UI', sans-serif;
-    min-height: 80vh;
+    min-height: 75vh;
     display: flex;
     flex-direction: column;
     justify-content: center;
     align-items: center;
     text-align: center;
+    border-radius: 20px;
+    padding: 40px;
     position: relative;
     overflow: hidden;
+    box-shadow: 0 10px 40px rgba(0,0,0,0.2);
 }
 
 /* ================= CHECKMARK ================= */
@@ -60,7 +63,7 @@ body {
     width: 10px;
     height: 10px;
     opacity: 0.8;
-    animation: fall 3s linear infinite;
+    animation: fall linear infinite;
 }
 
 @keyframes fall {
@@ -69,10 +72,10 @@ body {
 }
 
 /* ================= TEXT ================= */
-h1 {
+.success-wrapper h1 {
     font-size: 2.5rem;
     margin-bottom: 20px;
-    text-shadow: 0 0 10px #fff;
+    text-shadow: 0 0 10px rgba(255,255,255,0.6);
 }
 
 .info {
@@ -89,20 +92,20 @@ h1 {
     padding: 14px 40px;
     font-size: 18px;
     font-weight: bold;
-    border: none;
     border-radius: 12px;
     cursor: pointer;
-    background: linear-gradient(90deg, #ff512f, #dd2476);
-    color: white;
-    box-shadow: 0 5px 20px rgba(255,81,47,0.6), 0 0 20px rgba(221,36,118,0.4);
+    background: white;
+    color: #dd2476;
+    box-shadow: 0 5px 20px rgba(0,0,0,0.2);
     transition: transform 0.3s, box-shadow 0.3s, opacity 0.3s;
     animation: pulseButton 2s infinite;
     text-decoration: none;
+    display: inline-block;
 }
 
 .home-btn:hover {
     transform: scale(1.05);
-    box-shadow: 0 8px 30px rgba(255,81,47,0.7), 0 0 30px rgba(221,36,118,0.5);
+    box-shadow: 0 8px 30px rgba(0,0,0,0.3);
     opacity: 0.9;
 }
 
@@ -113,31 +116,45 @@ h1 {
 }
 </style>
 
-<div class="checkmark"></div>
+<div class="container mt-4">
+    <div class="success-wrapper">
 
-<h1>✅ Order Placed Successfully!</h1>
+        <div class="checkmark"></div>
 
-<div class="info">
-    <p>Your Order ID: <b>{{ order.id }}</b></p>
-    <p>Status: <b>{{ order.status }}</b></p>
-    <p>Total: <b>₹ {{ order.total_price }}</b></p>
+        <h1>✅ Order Placed Successfully!</h1>
+
+        {% if order %}
+        <div class="info">
+            <p>Your Order ID: <b>{{ order.id }}</b></p>
+            <p>Status: <b>{{ order.status }}</b></p>
+            <p>Total: <b>₹ {{ order.total_price }}</b></p>
+        </div>
+        {% else %}
+        <div class="info">
+            <p>Your order was created successfully.</p>
+        </div>
+        {% endif %}
+
+        <a href="/" class="home-btn">🏠 Go Home</a>
+
+    </div>
 </div>
-
-<a href="/" class="home-btn">🏠 Go Home</a>
 
 <!-- ================= CONFETTI SCRIPT ================= -->
 <script>
 const confettiCount = 80;
-for(let i=0; i<confettiCount; i++){
+
+for (let i = 0; i < confettiCount; i++) {
     const confetti = document.createElement('div');
     confetti.classList.add('confetti-piece');
-    confetti.style.backgroundColor = `hsl(${Math.random()*360}, 70%, 60%)`;
-    confetti.style.left = `${Math.random()*100}%`;
-    confetti.style.animationDuration = `${2 + Math.random()*2}s`;
-    confetti.style.width = `${5 + Math.random()*5}px`;
-    confetti.style.height = `${5 + Math.random()*5}px`;
-    confetti.style.opacity = Math.random();
-    document.body.appendChild(confetti);
+
+    confetti.style.backgroundColor = `hsl(${Math.random() * 360}, 70%, 60%)`;
+    confetti.style.left = `${Math.random() * 100}%`;
+    confetti.style.animationDuration = `${2 + Math.random() * 3}s`;
+    confetti.style.width = `${5 + Math.random() * 6}px`;
+    confetti.style.height = confetti.style.width;
+
+    document.querySelector('.success-wrapper').appendChild(confetti);
 }
 </script>
 

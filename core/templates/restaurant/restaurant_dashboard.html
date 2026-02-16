@@ -1,0 +1,158 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="container mt-5 dashboard-container">
+    <h2>Restaurant Dashboard</h2>
+
+    <!-- Restaurants Section -->
+    <div class="card-section">
+        <h4>Your Restaurant</h4>
+        <ul class="list">
+            <li class="animated-item">
+                {{ restaurant.name }} - {{ restaurant.address }}
+            </li>
+        </ul>
+    </div>
+
+    <!-- Orders Section -->
+    <div class="card-section">
+        <h4>Orders</h4>
+        <ul class="list">
+            {% for order in orders %}
+                <li class="animated-item order-item">
+
+                    <div class="order-details">
+                        <strong>Order #{{ order.id }}</strong><br>
+                        ₹{{ order.total_price }} - {{ order.status }}
+
+                        {% if order.delivery_partner %}
+                            <br>
+                            <small>
+                                Assigned to: {{ order.delivery_partner.user.username }}
+                            </small>
+                        {% endif %}
+                    </div>
+
+                    {% if not order.delivery_partner %}
+                        <form method="POST" action="{% url 'assign_order' order.id %}">
+                            {% csrf_token %}
+
+                            <select name="partner_id" required>
+                                <option value="">Select Partner</option>
+                                {% for p in partners %}
+                                    <option value="{{ p.id }}">
+                                        {{ p.user.username }}
+                                    </option>
+                                {% endfor %}
+                            </select>
+
+                            <button type="submit" class="assign-btn">
+                                Assign Partner
+                            </button>
+                        </form>
+                    {% endif %}
+
+                </li>
+            {% empty %}
+                <li>No orders yet.</li>
+            {% endfor %}
+        </ul>
+    </div>
+
+    <!-- Revenue Section -->
+    <div class="card-section revenue-section">
+        <h4>Total Revenue: ₹{{ total_revenue }}</h4>
+    </div>
+</div>
+
+<style>
+.dashboard-container {
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    background: linear-gradient(120deg, #fdfbfb, #ebedee);
+    padding: 30px;
+    border-radius: 15px;
+    box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+}
+
+h2 {
+    text-align: center;
+    color: #ff6f61;
+    margin-bottom: 30px;
+}
+
+.card-section {
+    background: #ffffff;
+    padding: 20px 25px;
+    margin-bottom: 25px;
+    border-radius: 12px;
+    box-shadow: 0 5px 15px rgba(0,0,0,0.05);
+    transition: 0.3s;
+}
+
+ul.list {
+    list-style: none;
+    padding-left: 0;
+}
+
+ul.list li {
+    background: linear-gradient(90deg, #ffe2e2, #fff2cc);
+    padding: 12px 15px;
+    margin: 10px 0;
+    border-radius: 8px;
+    font-weight: 500;
+    color: #333;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.order-details {
+    line-height: 1.4;
+}
+
+/* Assign Button */
+.assign-btn {
+    background: #0d6efd;
+    color: white;
+    padding: 8px 14px;
+    border-radius: 6px;
+    font-size: 0.9rem;
+    font-weight: 600;
+    border: none;
+    cursor: pointer;
+    transition: 0.3s;
+}
+
+.assign-btn:hover {
+    background: #084298;
+    transform: scale(1.05);
+}
+
+/* Dropdown */
+select {
+    padding: 6px;
+    margin-right: 10px;
+    border-radius: 6px;
+}
+
+/* Revenue Section */
+.revenue-section {
+    background: linear-gradient(90deg, #6a11cb, #2575fc);
+    color: white;
+    text-align: center;
+    font-size: 1.3em;
+    font-weight: bold;
+}
+
+/* Animation */
+.animated-item {
+    animation: fadeInUp 0.6s ease forwards;
+    opacity: 0;
+}
+
+@keyframes fadeInUp {
+    from { opacity: 0; transform: translateY(15px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+</style>
+{% endblock %}

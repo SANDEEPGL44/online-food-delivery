@@ -13,6 +13,8 @@ from django.shortcuts import redirect
 from .models import Order
 from .models import Order, OrderItem, Cart, CartItem
 from django.contrib import messages
+from .models import Order, DeliveryPartner
+from core.models import Restaurant, Order
 
 
 from .models import (
@@ -116,15 +118,43 @@ def restaurant_list(request):
 # RESTAURANT DASHBOARD
 # ==================================================
 @login_required
-
 def restaurant_dashboard(request):
-    restaurants = Restaurant.objects.filter(user=request.user)
-    orders = Order.objects.filter(restaurant__user=request.user).order_by('-created_at')
-    return render(request, 'restaurant/dashboard.html', {
-        'restaurants': restaurants,
-        'orders': orders,
-    })
 
+    try:
+        restaurant = request.user.restaurant
+    except Restaurant.DoesNotExist:
+        return render(request, "restaurant/no_restaurant.html")
+
+    orders = Order.objects.filter(restaurant=restaurant).order_by("-id")
+
+    context = {
+        "restaurant": restaurant,
+        "orders": orders
+    }
+
+    return render(request, "restaurant/dashboard.html", context)
+@login_required
+def restaurant_dashboard(request):
+
+    try:
+        restaurant = request.user.restaurant
+    except Restaurant.DoesNotExist:
+        return render(request, "restaurant/no_restaurant.html")
+
+    orders = Order.objects.filter(
+        restaurant=restaurant
+    ).order_by("-id")
+
+    # ✅ REQUIRED for Assign Feature
+    partners = DeliveryPartner.objects.all()
+
+    context = {
+        "restaurant": restaurant,
+        "orders": orders,
+        "partners": partners,   # ⭐ IMPORTANT
+    }
+
+    return render(request, "restaurant/dashboard.html", context)
 
 @login_required
 def restaurant_register(request):
@@ -238,33 +268,42 @@ def checkout(request):
     return render(request, 'checkout.html', {'items': items, 'total': total})
 
 
+@login_required
 def place_order(request):
-    cart = request.user.cart  # get the user's cart
-    if not cart.items.exists():
-        return redirect('cart')  # nothing to order
 
-    # Create the order
+    cart = Cart.objects.get(user=request.user)
+    items = cart.items.all()
+
+    if not items:
+        return redirect("checkout")
+
+    # ✅ FIXED FIELD NAME
+    total = sum(item.menu_item.price * item.quantity for item in items)
+
+    first_item = items.first()
+    restaurant = first_item.menu_item.restaurant
+
     order = Order.objects.create(
         user=request.user,
-        customer_name=request.user.get_full_name() or request.user.username,
-        customer_phone='1234567890',  # replace with form input
-        delivery_address='User address here',  # replace with form input
-        total_price=cart.total_price(),
-        status='Placed'
+        customer_name=request.user.username,
+        customer_phone="0000000000",
+        delivery_address="Default Address",
+        restaurant=restaurant,
+        total_price=total,
+        status="Placed"
     )
 
-    # Move cart items to order items
-    for cart_item in cart.items.all():
-        order.items.create(
-            menu_item=cart_item.menu_item,
-            quantity=cart_item.quantity,
-            price=cart_item.menu_item.price
+    for item in items:
+        OrderItem.objects.create(
+            order=order,
+            menu_item=item.menu_item,
+            quantity=item.quantity,
+            price=item.menu_item.price
         )
 
-    # Clear cart
-    cart.items.all().delete()
+    items.delete()
 
-    return redirect('order_history')
+    return redirect("order_success")
 
 @login_required
 def order_history(request):
@@ -310,19 +349,29 @@ def admin_dashboard(request):
 
 @login_required
 def assign_order(request, order_id):
+
+    if request.method != "POST":
+        messages.error(request, "Invalid request.")
+        return redirect("restaurant_dashboard")
+
+    partner_id = request.POST.get("partner_id")
+
     order = get_object_or_404(Order, id=order_id)
-    partners = DeliveryPartner.objects.all()
 
-    if request.method == "POST":
-        partner_id = request.POST.get('partner')
-        partner = get_object_or_404(DeliveryPartner, id=partner_id)
-        order.delivery_partner = partner
-        order.status = "Accepted"
-        order.save()
-        return redirect('admin_dashboard')  # or wherever you want to redirect
+    partner = DeliveryPartner.objects.filter(id=partner_id).first()
 
-    return render(request, 'assign_order.html', {'order': order, 'partners': partners})
+    if not partner:
+        messages.error(request, "Delivery partner not found.")
+        return redirect("restaurant_dashboard")
 
+    # ✅ CORRECT FIELD NAME
+    order.delivery_partner = partner
+
+    order.status = "Assigned"
+    order.save()
+
+    messages.success(request, "Partner assigned successfully.")
+    return redirect("restaurant_dashboard")
 
 @staff_member_required
 def approve_partner(request, partner_id):
@@ -368,26 +417,34 @@ def partner_signup(request):
     if request.method == 'POST':
         username = request.POST['username']
         password = request.POST['password']
-        phone = request.POST['phone']
-        vehicle_type = request.POST['vehicle_type']
-
-        if User.objects.filter(username=username).exists():
-            messages.error(request, "Username already exists!")
-            return redirect('partner_signup')
 
         user = User.objects.create_user(username=username, password=password)
-        DeliveryPartner.objects.create(user=user, phone=phone, vehicle_type=vehicle_type)
-        messages.success(request, "Partner registered successfully! Please login.")
-        return redirect('partner_login')  # make sure this view exists
 
-    return render(request, 'partner_signup.html')
+        # IMPORTANT: create DeliveryPartner profile
+        DeliveryPartner.objects.create(user=user)
 
+        messages.success(request, "Partner account created successfully!")
+        return redirect('partner_login')
+
+    return render(request, 'restaurant/partner_signup.html')
 @login_required
 def partner_dashboard(request):
-    # Get orders assigned to this partner
-    partner = request.user.deliverypartner
-    orders = partner.orders.all()  # adjust field name if your Order model is linked differently
-    return render(request, 'partner_dashboard.html', {'orders': orders})
+    print("PARTNER DASHBOARD VIEW RUNNING")   # ← ADD THIS
+
+    try:
+        partner = DeliveryPartner.objects.get(user=request.user)
+    except DeliveryPartner.DoesNotExist:
+        messages.error(request, "Not a partner")
+        return redirect('home')
+
+    orders = Order.objects.filter(delivery_partner=partner)
+
+    print("Orders Count:", orders.count())    # ← ADD THIS
+
+    return render(request, 'restaurant/partner_dashboard.html', {
+        'orders': orders
+    })
+
 
 
 @login_required
@@ -396,12 +453,6 @@ def partner_order_history(request):
     orders = partner.orders.order_by('-created_at')
     return render(request, 'partner_order_history.html', {'orders': orders})
 
-
-@login_required
-def delivery_dashboard(request):
-    partner = get_object_or_404(DeliveryPartner, user=request.user)
-    orders = Order.objects.filter(status__in=['Placed', 'Preparing', 'Out for Delivery']).order_by('-created_at')
-    return render(request, 'delivery_dashboard.html', {'partner': partner, 'orders': orders})
 
 def user_login(request):
     if request.method == 'POST':
@@ -425,19 +476,62 @@ def user_login(request):
     return render(request, 'login.html')
 
 def partner_login(request):
-    if request.method == 'POST':
+    if request.method == "POST":
         username = request.POST.get('username')
         password = request.POST.get('password')
 
         user = authenticate(request, username=username, password=password)
-        if user is not None:
-            # Check if this user is a delivery partner
-            if hasattr(user, 'deliverypartner'):
-                login(request, user)
-                return redirect('partner_dashboard')
-            else:
-                messages.error(request, "You are not a Delivery Partner!")
-        else:
-            messages.error(request, "Invalid username or password!")
 
-    return render(request, 'partner_login.html')
+        if user is not None:
+            login(request, user)
+            return redirect('partner_dashboard')  # VERY IMPORTANT
+        else:
+            messages.error(request, "Invalid username or password")
+
+    return render(request, 'restaurant/partner_login.html')
+
+@login_required
+def update_order_status(request, order_id):
+
+    try:
+        partner = DeliveryPartner.objects.get(user=request.user)
+    except DeliveryPartner.DoesNotExist:
+        messages.error(request, "Delivery partner profile not found.")
+        return redirect("partner_dashboard")
+
+    # VERY IMPORTANT FILTER
+    order = get_object_or_404(
+        Order,
+        id=order_id,
+        delivery_partner=partner
+    )
+
+    if request.method == "POST":
+        new_status = request.POST.get("status")
+
+        if not new_status:
+            messages.error(request, "No status selected.")
+            return redirect("partner_dashboard")
+
+        valid_statuses = [
+            "Assigned",
+            "Out for Delivery",
+            "Delivered"
+        ]
+
+        if new_status not in valid_statuses:
+            messages.error(request, "Invalid status.")
+            return redirect("partner_dashboard")
+
+        order.status = new_status
+        order.save()
+
+        messages.success(
+            request,
+            f"Order #{order.id} updated to {new_status}"
+        )
+
+    return redirect("partner_dashboard")
+
+def order_success(request):
+    return render(request, "order_success.html")

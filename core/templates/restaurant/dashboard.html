@@ -4,6 +4,7 @@
 <div class="container mt-5 dashboard-container">
     <h2>Restaurant Dashboard</h2>
 
+    <!-- Restaurants Section -->
     <div class="card-section">
         <h4>Your Restaurants</h4>
         <ul class="list">
@@ -15,12 +16,19 @@
         </ul>
     </div>
 
+    <!-- Orders Section -->
     <div class="card-section">
         <h4>Orders</h4>
         <ul class="list">
             {% for order in orders %}
                 <li class="animated-item">
-                    Order #{{ order.id }} - ₹{{ order.total_price }} - {{ order.status }}
+                    <div class="order-info">
+                        Order #{{ order.id }} - ₹{{ order.total_price }} - {{ order.status }}
+                    </div>
+                    <form method="POST" action="{% url 'assign_order' order.id %}" class="assign-form">
+                        {% csrf_token %}
+                        <button type="submit" class="assign-btn">Assign</button>
+                    </form>
                 </li>
             {% empty %}
                 <li>No orders yet.</li>
@@ -28,6 +36,7 @@
         </ul>
     </div>
 
+    <!-- Revenue Section -->
     <div class="card-section revenue-section">
         <h4>Total Revenue: ₹{{ total_revenue }}</h4>
     </div>
@@ -79,6 +88,9 @@ ul.list li {
     position: relative;
     overflow: hidden;
     cursor: pointer;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
     transition: transform 0.3s ease, background 0.3s ease, box-shadow 0.3s ease;
 }
 
@@ -105,6 +117,27 @@ ul.list li:hover {
     background: linear-gradient(90deg, #ff6f61, #ffb347);
     color: #fff;
     box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+}
+
+/* Assign Button Styling */
+.assign-btn {
+    background: #ff6f61;
+    border: none;
+    color: #fff;
+    padding: 6px 14px;
+    border-radius: 6px;
+    font-weight: bold;
+    cursor: pointer;
+    transition: background 0.3s ease, transform 0.2s ease;
+}
+
+.assign-btn:hover {
+    background: #ff3b2e;
+    transform: scale(1.05);
+}
+
+.assign-form {
+    margin: 0;
 }
 
 /* Revenue Section */

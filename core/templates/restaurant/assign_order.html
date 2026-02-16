@@ -1,0 +1,21 @@
+@login_required
+def assign_order(request, order_id):
+    order = get_object_or_404(Order, id=order_id)
+
+    # Get all delivery partners
+    partners = User.objects.filter(groups__name='DeliveryPartner')
+
+    if request.method == "POST":
+        partner_id = request.POST.get("partner_id")
+        partner = User.objects.get(id=partner_id)
+
+        order.delivery_partner = partner
+        order.status = "Assigned"
+        order.save()
+
+        return redirect('admin_orders')  # change if needed
+
+    return render(request, 'restaurant/assign_order.html', {
+        'order': order,
+        'partners': partners
+    })

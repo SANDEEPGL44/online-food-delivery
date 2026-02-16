@@ -31,6 +31,8 @@ urlpatterns = [
     path('order/history/', views.order_history, name='order_history'),
     path('order/track/<int:order_id>/', views.track_order, name='track_order'),
     path('order/update/<int:order_id>/', views.update_order_status, name='update_order_status'),
+    path('order/success/', views.order_success, name='order_success'),
+
 
     # ================= ADMIN =================
     path('dashboard/admin/', views.admin_dashboard, name='admin_dashboard'),
@@ -44,8 +46,11 @@ urlpatterns = [
     path('partner/signup/', views.partner_signup, name='partner_signup'),
     path('partner/dashboard/', views.partner_dashboard, name='partner_dashboard'),
     path('partner/orders/', views.partner_order_history, name='partner_order_history'),
-    path('delivery/dashboard/', views.delivery_dashboard, name='delivery_dashboard'),
+    path('partner/dashboard/', views.partner_dashboard, name='partner_dashboard'),
     path('assign_order/<int:order_id>/', views.assign_order, name='assign_order'),
     path('order/history/', views.order_history, name='order_history'),  # Orders page
     path('order/place/', views.place_order, name='place_order'), 
+    path('partner/update-order/<int:order_id>/', views.update_order_status, name='update_order_status'),
+    path('update-order-status/<int:order_id>/', views.update_order_status, name='update_order_status'),
+
 ]
