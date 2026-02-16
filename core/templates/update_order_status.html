@@ -1,0 +1,18 @@
+<h2>Update Order Status</h2>
+
+<p>Order ID: {{ order.id }}</p>
+<p>Current Status: {{ order.status }}</p>
+
+<form method="POST">
+    {% csrf_token %}
+
+    <select name="status">
+        {% for key, value in order.STATUS_CHOICES %}
+            <option value="{{ key }}" {% if order.status == key %}selected{% endif %}>
+                {{ value }}
+            </option>
+        {% endfor %}
+    </select>
+
+    <button type="submit">Save</button>
+</form>

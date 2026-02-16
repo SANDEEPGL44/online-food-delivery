@@ -1,0 +1,18 @@
+{% extends 'base.html' %}
+{% block content %}
+<h2>Register as Delivery Partner</h2>
+
+<form method="POST">
+    {% csrf_token %}
+    <label>Phone Number:</label>
+    <input type="text" name="phone_number" required><br><br>
+
+    <label>Vehicle Type:</label>
+    <select name="vehicle_type">
+        <option value="Bike">Bike</option>
+        <option value="Car">Car</option>
+    </select><br><br>
+
+    <button type="submit">Register</button>
+</form>
+{% endblock %}

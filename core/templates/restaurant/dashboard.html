@@ -1,0 +1,143 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="container mt-5 dashboard-container">
+    <h2>Restaurant Dashboard</h2>
+
+    <div class="card-section">
+        <h4>Your Restaurants</h4>
+        <ul class="list">
+            {% for restaurant in restaurants %}
+                <li class="animated-item">{{ restaurant.name }} - {{ restaurant.address }}</li>
+            {% empty %}
+                <li>No restaurants added yet.</li>
+            {% endfor %}
+        </ul>
+    </div>
+
+    <div class="card-section">
+        <h4>Orders</h4>
+        <ul class="list">
+            {% for order in orders %}
+                <li class="animated-item">
+                    Order #{{ order.id }} - ₹{{ order.total_price }} - {{ order.status }}
+                </li>
+            {% empty %}
+                <li>No orders yet.</li>
+            {% endfor %}
+        </ul>
+    </div>
+
+    <div class="card-section revenue-section">
+        <h4>Total Revenue: ₹{{ total_revenue }}</h4>
+    </div>
+</div>
+
+<style>
+/* Container & Card Styling */
+.dashboard-container {
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    background: linear-gradient(120deg, #fdfbfb, #ebedee);
+    padding: 30px;
+    border-radius: 15px;
+    box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+}
+
+h2 {
+    text-align: center;
+    color: #ff6f61;
+    text-shadow: 1px 1px 3px rgba(0,0,0,0.1);
+    margin-bottom: 30px;
+}
+
+.card-section {
+    background: #ffffff;
+    padding: 20px 25px;
+    margin-bottom: 25px;
+    border-radius: 12px;
+    box-shadow: 0 5px 15px rgba(0,0,0,0.05);
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+
+.card-section:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 10px 25px rgba(0,0,0,0.15);
+}
+
+ul.list {
+    list-style: none;
+    padding-left: 0;
+}
+
+ul.list li {
+    background: linear-gradient(90deg, #ffe2e2, #fff2cc);
+    padding: 12px 15px;
+    margin: 8px 0;
+    border-radius: 8px;
+    font-weight: 500;
+    color: #333;
+    position: relative;
+    overflow: hidden;
+    cursor: pointer;
+    transition: transform 0.3s ease, background 0.3s ease, box-shadow 0.3s ease;
+}
+
+ul.list li::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 0;
+    height: 100%;
+    width: 5px;
+    background: #ff6f61;
+    border-radius: 5px 0 0 5px;
+    transform: scaleY(0);
+    transform-origin: top;
+    transition: transform 0.5s ease;
+}
+
+ul.list li:hover::before {
+    transform: scaleY(1);
+}
+
+ul.list li:hover {
+    transform: translateX(5px);
+    background: linear-gradient(90deg, #ff6f61, #ffb347);
+    color: #fff;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+}
+
+/* Revenue Section */
+.revenue-section {
+    background: linear-gradient(90deg, #6a11cb, #2575fc);
+    color: #fff;
+    text-align: center;
+    font-size: 1.4em;
+    font-weight: bold;
+    box-shadow: 0 8px 20px rgba(0,0,0,0.2);
+    animation: glow 2s ease-in-out infinite alternate;
+}
+
+@keyframes glow {
+    0% { box-shadow: 0 0 15px rgba(106,17,203,0.5), 0 0 25px rgba(37,117,252,0.5); }
+    100% { box-shadow: 0 0 25px rgba(106,17,203,1), 0 0 45px rgba(37,117,252,1); }
+}
+
+/* Animated List Items */
+.animated-item {
+    animation: fadeInUp 0.8s ease forwards;
+    opacity: 0;
+}
+
+.animated-item:nth-child(1) { animation-delay: 0.1s; }
+.animated-item:nth-child(2) { animation-delay: 0.2s; }
+.animated-item:nth-child(3) { animation-delay: 0.3s; }
+.animated-item:nth-child(4) { animation-delay: 0.4s; }
+.animated-item:nth-child(5) { animation-delay: 0.5s; }
+
+@keyframes fadeInUp {
+    0% { opacity: 0; transform: translateY(20px); }
+    100% { opacity: 1; transform: translateY(0); }
+}
+</style>
+{% endblock %}

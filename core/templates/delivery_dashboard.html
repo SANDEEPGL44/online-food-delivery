@@ -1,0 +1,33 @@
+{% extends 'base.html' %}
+{% block content %}
+<h2>Welcome, {{ partner.user.username }}</h2>
+<h3>Assigned Orders</h3>
+
+<table border="1">
+    <tr>
+        <th>Order ID</th>
+        <th>Restaurant</th>
+        <th>Total Price</th>
+        <th>Status</th>
+        <th>Update Status</th>
+    </tr>
+    {% for order in orders %}
+    <tr>
+        <td>{{ order.id }}</td>
+        <td>{{ order.restaurant.name }}</td>
+        <td>₹ {{ order.total_price }}</td>
+        <td>{{ order.status }}</td>
+        <td>
+            <form method="POST" action="{% url 'update_order_status' order.id %}">
+                {% csrf_token %}
+                <select name="status">
+                    <option value="Out for Delivery">Out for Delivery</option>
+                    <option value="Delivered">Delivered</option>
+                </select>
+                <button type="submit">Update</button>
+            </form>
+        </td>
+    </tr>
+    {% endfor %}
+</table>
+{% endblock %}

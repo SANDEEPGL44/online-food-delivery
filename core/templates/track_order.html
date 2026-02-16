@@ -1,0 +1,155 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Track Your Order{% endblock %}
+
+{% block content %}
+<div class="tracker-container">
+    <h1>Track Your Order</h1>
+    <p>Order ID: {{ order.id }}</p>
+    <p>Current Status: <strong>{{ order.status }}</strong></p>
+
+    <div class="progress-bar">
+        <div class="progress" id="progress"></div>
+
+        <div class="step {% if order.status in 'Placed Preparing Out for Delivery Delivered' %}active{% endif %}">
+            <div class="icon">{% if order.status in 'Placed Preparing Out for Delivery Delivered' %}✅{% else %}⏳{% endif %}</div>
+            <div class="label">Placed</div>
+        </div>
+
+        <div class="step {% if order.status in 'Preparing Out for Delivery Delivered' %}active{% endif %}">
+            <div class="icon">{% if order.status in 'Preparing Out for Delivery Delivered' %}✅{% else %}⏳{% endif %}</div>
+            <div class="label">Preparing</div>
+        </div>
+
+        <div class="step {% if order.status in 'Out for Delivery Delivered' %}active{% endif %}">
+            <div class="icon">{% if order.status in 'Out for Delivery Delivered' %}✅{% else %}⏳{% endif %}</div>
+            <div class="label">Out for Delivery</div>
+        </div>
+
+        <div class="step {% if order.status == 'Delivered' %}active{% endif %}">
+            <div class="icon">{% if order.status == 'Delivered' %}✅{% else %}⏳{% endif %}</div>
+            <div class="label">Delivered</div>
+        </div>
+    </div>
+</div>
+
+<style>
+.tracker-container {
+    max-width: 750px;
+    margin: 50px auto;
+    padding: 20px;
+    text-align: center;
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    background: linear-gradient(to bottom, #fff7f0, #f0faff);
+    border-radius: 15px;
+    box-shadow: 0 8px 20px rgba(0,0,0,0.15);
+}
+
+h1 {
+    color: #ff6f61;
+    text-shadow: 1px 1px 3px rgba(0,0,0,0.2);
+}
+
+.progress-bar {
+    display: flex;
+    justify-content: space-between;
+    position: relative;
+    margin-top: 60px;
+    padding: 0 10px;
+}
+
+.progress-bar::before {
+    content: '';
+    position: absolute;
+    top: 28px;
+    left: 0;
+    width: 100%;
+    height: 6px;
+    background: #ddd;
+    z-index: 0;
+    border-radius: 3px;
+}
+
+.progress {
+    position: absolute;
+    top: 28px;
+    left: 0;
+    height: 6px;
+    background: linear-gradient(90deg, #ff6f61, #ffb347);
+    width: 0;
+    z-index: 1;
+    border-radius: 3px;
+    transition: width 1s ease-in-out;
+}
+
+.step {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    z-index: 2;
+    position: relative;
+    width: 25%;
+}
+
+.step .icon {
+    font-size: 32px;
+    margin-bottom: 10px;
+    color: #bbb;
+    transition: transform 0.6s ease, color 0.6s ease, text-shadow 0.6s ease;
+}
+
+.step.active .icon {
+    transform: scale(1.5) rotate(-10deg);
+    color: #ff6f61;
+    text-shadow: 0 0 8px rgba(255,111,97,0.7);
+    animation: pulse 1.5s infinite;
+}
+
+.step .label {
+    font-weight: bold;
+    font-size: 14px;
+    color: #555;
+    transition: color 0.5s ease;
+}
+
+.step.active .label {
+    color: #ff6f61;
+}
+
+@keyframes pulse {
+    0% { transform: scale(1.4) rotate(-10deg); }
+    50% { transform: scale(1.6) rotate(-10deg); }
+    100% { transform: scale(1.4) rotate(-10deg); }
+}
+</style>
+
+<script>
+document.addEventListener("DOMContentLoaded", function() {
+    const progress = document.getElementById('progress');
+    const status = "{{ order.status }}";
+
+    let width = 0;
+    switch(status) {
+        case "Placed":
+            width = 25;
+            break;
+        case "Preparing":
+            width = 50;
+            break;
+        case "Out for Delivery":
+            width = 75;
+            break;
+        case "Delivered":
+            width = 100;
+            break;
+        default:
+            width = 0;
+    }
+
+    setTimeout(() => {
+        progress.style.width = width + "%";
+    }, 100);
+});
+</script>
+{% endblock %}

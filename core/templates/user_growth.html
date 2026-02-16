@@ -1,0 +1,36 @@
+{% extends 'base.html' %}
+{% block title %}User Growth{% endblock %}
+
+{% block content %}
+<h2>User Growth</h2>
+
+<div class="row mb-3">
+    <div class="col-md-4">
+        <div class="card p-3 text-center">
+            <h5>Total Users</h5>
+            <h3>{{ total_users }}</h3>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card p-3 text-center">
+            <h5>Users Today</h5>
+            <h3>{{ users_today }}</h3>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card p-3 text-center">
+            <h5>Users This Month</h5>
+            <h3>{{ users_this_month }}</h3>
+        </div>
+    </div>
+</div>
+
+<h4>Recent Users</h4>
+<ul class="list-group">
+    {% for user in recent_users %}
+        <li class="list-group-item">{{ user.username }} - Joined: {{ user.date_joined|date:"d M Y" }}</li>
+    {% empty %}
+        <li class="list-group-item">No recent users</li>
+    {% endfor %}
+</ul>
+{% endblock %}

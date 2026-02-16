@@ -1,0 +1,15 @@
+{% extends 'base.html' %}
+{% block content %}
+<h2>Update Order #{{ order.id }}</h2>
+
+<form method="POST">
+    {% csrf_token %}
+    <select name="status">
+        <option value="Out for Delivery" {% if order.status == "Out for Delivery" %}selected{% endif %}>Out for Delivery</option>
+        <option value="Delivered" {% if order.status == "Delivered" %}selected{% endif %}>Delivered</option>
+    </select>
+    <button type="submit">Update Status</button>
+</form>
+
+<a href="{% url 'partner_dashboard' %}">⬅ Back to Dashboard</a>
+{% endblock %}

@@ -1,0 +1,175 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<style>
+    body {
+        margin: 0;
+        padding: 0;
+        font-family: 'Segoe UI', sans-serif;
+        background: linear-gradient(135deg, #1f1c2c, #928dab);
+        min-height: 100vh;
+        color: #fff;
+        overflow-x: hidden;
+    }
+
+    /* Particle background container */
+    #particles {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        z-index: 1;
+        pointer-events: none;
+    }
+
+    /* Main container */
+    .dashboard-container {
+        position: relative;
+        z-index: 10;
+        max-width: 1000px;
+        margin: 100px auto 50px;
+        padding: 40px 30px;
+        background: rgba(0, 0, 0, 0.4);
+        border-radius: 25px;
+        backdrop-filter: blur(15px);
+        box-shadow: 0 20px 60px rgba(0,0,0,0.5);
+        animation: fadeInUp 1s ease forwards;
+        opacity: 0;
+    }
+
+    h2 {
+        text-align: center;
+        font-size: 36px;
+        margin-bottom: 40px;
+        color: #fff;
+        text-shadow: 2px 2px 15px rgba(0,0,0,0.7);
+    }
+
+    h3 {
+        font-size: 24px;
+        margin-top: 30px;
+        margin-bottom: 15px;
+        border-bottom: 2px solid rgba(255,255,255,0.3);
+        padding-bottom: 5px;
+    }
+
+    ul {
+        list-style: none;
+        padding: 0;
+        margin: 0 0 30px 0;
+    }
+
+    li {
+        background: rgba(255,255,255,0.05);
+        margin-bottom: 12px;
+        padding: 12px 18px;
+        border-radius: 12px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        transition: all 0.3s ease;
+    }
+
+    li:hover {
+        transform: translateX(10px);
+        background: rgba(255,255,255,0.1);
+        box-shadow: 0 8px 25px rgba(0,0,0,0.4);
+    }
+
+    a {
+        text-decoration: none;
+        color: #ff6b6b;
+        font-weight: 600;
+        transition: all 0.3s ease;
+    }
+
+    a:hover {
+        color: #ffd93d;
+        transform: scale(1.1);
+    }
+
+    /* Particle styling */
+    .particle {
+        position: absolute;
+        background: rgba(255,255,255,0.15);
+        border-radius: 50%;
+        animation: floatUp 12s linear infinite;
+        pointer-events: none;
+    }
+
+    @keyframes floatUp {
+        0% { transform: translateY(100vh) scale(0.5); opacity: 0.2; }
+        50% { opacity: 0.6; }
+        100% { transform: translateY(-10vh) scale(1); opacity: 0; }
+    }
+
+    @keyframes fadeInUp {
+        0% { opacity: 0; transform: translateY(40px); }
+        100% { opacity: 1; transform: translateY(0); }
+    }
+
+    @media(max-width: 768px) {
+        .dashboard-container {
+            margin: 80px 20px;
+            padding: 30px 20px;
+        }
+        h2 { font-size: 28px; }
+        h3 { font-size: 20px; }
+    }
+</style>
+
+<!-- Particle container -->
+<div id="particles"></div>
+
+<div class="dashboard-container">
+    <h2>Admin Dashboard</h2>
+
+    <h3>Pending Restaurants</h3>
+    <ul>
+        {% for restaurant in pending_restaurants %}
+        <li>
+            {{ restaurant.name }}
+            <a href="{% url 'approve_restaurant' restaurant.id %}">Approve</a>
+        </li>
+        {% empty %}
+        <li>No pending restaurants</li>
+        {% endfor %}
+    </ul>
+
+    <h3>Pending Delivery Partners</h3>
+    <ul>
+        {% for partner in pending_partners %}
+        <li>
+            {{ partner.user.username }} - {{ partner.vehicle_type }}
+            <a href="{% url 'approve_partner' partner.id %}">Approve</a>
+        </li>
+        {% empty %}
+        <li>No pending partners</li>
+        {% endfor %}
+    </ul>
+
+    <h3>Registered Users</h3>
+    <ul>
+        {% for user in users %}
+        <li>{{ user.username }} - {{ user.email }}</li>
+        {% endfor %}
+    </ul>
+</div>
+
+<script>
+    // Create floating particles dynamically
+    const particleContainer = document.getElementById('particles');
+    for(let i=0; i<60; i++) {
+        const particle = document.createElement('div');
+        particle.classList.add('particle');
+        let size = Math.random() * 15 + 5; // 5px to 20px
+        particle.style.width = size + 'px';
+        particle.style.height = size + 'px';
+        particle.style.left = Math.random() * 100 + 'vw';
+        particle.style.animationDuration = (Math.random() * 10 + 6) + 's';
+        particle.style.animationDelay = Math.random() * 5 + 's';
+        particleContainer.appendChild(particle);
+    }
+</script>
+{% endblock %}
